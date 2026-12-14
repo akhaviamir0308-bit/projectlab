@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FlaskConical, History, RotateCcw, Trash2 } from 'lucide-react'
+import { FlaskConical, History, RotateCcw, Trash2, BookmarkPlus } from 'lucide-react'
 import type { Project, Snapshot } from '../../core/types'
 import type { TranslationKeys } from '../../i18n'
 import { runProjectTests } from '../../core/projectTests'
@@ -7,6 +7,9 @@ import {
   createSnapshot,
   restoreSnapshot,
   deleteSnapshot as removeSnap,
+  isAutoSnapshot,
+  promoteAutoSnapshot,
+  pruneAutoSnapshots,
 } from '../../core/snapshotService'
 import { Button } from '../../ui/Button'
 
@@ -34,9 +37,10 @@ export function VersionsView({ project, onProjectChange, t, isFa }: Props) {
 
   const handleCreateSnap = () => {
     const snap = createSnapshot(project, snapLabel, snapNote)
+    const snapshots = pruneAutoSnapshots([snap, ...project.snapshots])
     void onProjectChange({
       ...project,
-      snapshots: [snap, ...project.snapshots],
+      snapshots,
     }).then(() => {
       setSnapLabel('')
       setSnapNote('')
@@ -56,6 +60,16 @@ export function VersionsView({ project, onProjectChange, t, isFa }: Props) {
       ...project,
       snapshots: removeSnap(project.snapshots, id),
     })
+  }
+
+  const handlePromote = (snap: Snapshot) => {
+    const label =
+      window.prompt(t.promoteAutoPrompt, isFa ? 'نسخه دستی' : 'Manual snapshot') || ''
+    if (!label.trim()) return
+    void onProjectChange({
+      ...project,
+      snapshots: promoteAutoSnapshot(project.snapshots, snap.id, label.trim()),
+    }).then(() => toast(t.saved))
   }
 
   return (
@@ -126,34 +140,56 @@ export function VersionsView({ project, onProjectChange, t, isFa }: Props) {
           <p className="ai-hint">{t.noSnapshots}</p>
         ) : (
           <div className="snap-list">
-            {project.snapshots.map(snap => (
-              <div key={snap.id} className="snap-card">
-                <div>
-                  <strong>{snap.label}</strong>
-                  <p className="ai-hint" style={{ margin: '4px 0' }}>
-                    {new Date(snap.createdAt).toLocaleString(isFa ? 'fa-IR' : 'en-US')}
-                    {' · '}
-                    {t[snap.stage]}
-                    {' · '}
-                    {snap.files.length} files
-                  </p>
-                  {snap.note && <p style={{ margin: 0, fontSize: 13 }}>{snap.note}</p>}
+            {project.snapshots.map(snap => {
+              const auto = isAutoSnapshot(snap)
+              return (
+                <div key={snap.id} className="snap-card">
+                  <div>
+                    <strong>
+                      {auto ? t.autoSnapshotLabel : snap.label}
+                      {auto && (
+                        <span className="save-status save-status-saving" style={{ marginInlineStart: 8 }}>
+                          auto
+                        </span>
+                      )}
+                    </strong>
+                    <p className="ai-hint" style={{ margin: '4px 0' }}>
+                      {new Date(snap.createdAt).toLocaleString(isFa ? 'fa-IR' : 'en-US')}
+                      {' · '}
+                      {t[snap.stage]}
+                      {' · '}
+                      {snap.files.length} files
+                    </p>
+                    {snap.note && snap.note !== 'auto' && (
+                      <p style={{ margin: 0, fontSize: 13 }}>{snap.note}</p>
+                    )}
+                  </div>
+                  <div className="snap-actions">
+                    {auto && (
+                      <Button
+                        variant="secondary"
+                        onClick={() => handlePromote(snap)}
+                        title={t.promoteAuto}
+                      >
+                        <BookmarkPlus size={14} />
+                        {t.promoteAuto}
+                      </Button>
+                    )}
+                    <Button variant="secondary" onClick={() => handleRestore(snap)}>
+                      <RotateCcw size={14} />
+                      {t.restoreSnapshot}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      onClick={() => handleDeleteSnap(snap.id)}
+                      title={t.deleteSnapshot}
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  </div>
                 </div>
-                <div className="snap-actions">
-                  <Button variant="secondary" onClick={() => handleRestore(snap)}>
-                    <RotateCcw size={14} />
-                    {t.restoreSnapshot}
-                  </Button>
-                  <Button
-                    variant="danger"
-                    onClick={() => handleDeleteSnap(snap.id)}
-                    title={t.deleteSnapshot}
-                  >
-                    <Trash2 size={14} />
-                  </Button>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>

@@ -7,8 +7,8 @@ import { buildQualityReport } from '../../core/qualityReport'
 import { buildPublishGuide } from '../../core/publishGuide'
 import {
   buildProjectZip,
-  buildBackupJson,
   downloadBlob,
+  downloadFullProjectExport,
   safeFilename,
 } from '../../core/exportService'
 import { Button } from '../../ui/Button'
@@ -42,15 +42,17 @@ export function PublishView({ project, onProjectChange, t, isFa }: Props) {
     }
     try {
       const blob = await buildProjectZip(files)
-      downloadBlob(safeFilename(project.name) + '.zip', blob)
+      const stamp = new Date().toISOString().slice(0, 10)
+      downloadBlob(`${safeFilename(project.name)}-${stamp}.zip`, blob)
       toast(t.exportDone)
     } catch (e) {
       setFileError(String(e))
     }
   }
 
-  const handleExportBackup = () => {
-    downloadBlob(safeFilename(project.name) + '-backup.json', buildBackupJson(project))
+  /** Full structured JSON: files + snapshots + QA + tests + metadata */
+  const handleExportFull = () => {
+    downloadFullProjectExport(project)
     toast(t.exportDone)
   }
 
@@ -122,9 +124,9 @@ export function PublishView({ project, onProjectChange, t, isFa }: Props) {
             <Download size={16} />
             {t.exportZip}
           </Button>
-          <Button variant="secondary" onClick={handleExportBackup}>
+          <Button variant="secondary" onClick={handleExportFull}>
             <Download size={16} />
-            {t.exportBackup}
+            {t.exportFullProject}
           </Button>
           <Button variant="secondary" onClick={handleMarkPublished}>
             <Upload size={16} />

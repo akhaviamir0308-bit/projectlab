@@ -1,13 +1,13 @@
-# ProjectLab v0.1
+# ProjectLab v0.4.0
 
-Lightweight project workbench for static HTML/CSS/JS sites.
+Lightweight project workbench for static HTML/CSS/JS sites (and React/Vite project shells).
 
-**One sentence:** manage files, preview, take snapshots, run structural tests, see a quality score, and export ZIP — without real deploy.
+**One sentence:** manage files, preview, take snapshots, run structural tests, see a quality score, and export ZIP/JSON — without real deploy.
 
 ## Stack
 
 - React + Vite + TypeScript
-- IndexedDB (`idb-keyval`)
+- IndexedDB (`idb-keyval`) with in-memory fallback
 - JSZip
 - Bilingual UI (`fa` / `en`)
 
@@ -17,16 +17,18 @@ Lightweight project workbench for static HTML/CSS/JS sites.
 npm install
 npm run dev
 npm run build
+npm run typecheck
 npm test
 ```
 
-## Features (MVP complete)
+## Features (v0.3)
 
-1. **Files** — tree, editor, seed, ZIP import (limited), control docs  
+1. **Files** — tree, editor, auto-save, ZIP import, seed, control docs, limits meter  
 2. **Preview** — static iframe + viewports + QA checklist  
-3. **Versions** — structural tests + snapshots  
-4. **Publish** — quality score + deploy guide + ZIP/Backup  
-5. **Settings** — project metadata  
+3. **Versions** — structural tests + manual & auto snapshots  
+4. **Publish** — quality score + deploy guide + ZIP + full JSON export  
+5. **Settings** — project metadata + full export  
+6. **Trust** — storage error banner, backup/retry, full import with report  
 
 ## Architecture
 
@@ -42,7 +44,7 @@ src/
   styles/
 ```
 
-See `docs/PHASES.md` for phase checklist.
+See `docs/PHASES.md` and `CHANGELOG.md`.
 
 ## Limits
 
@@ -51,4 +53,4 @@ See `docs/PHASES.md` for phase checklist.
 - Max 10 MB total
 - Allowed extensions: html, css, js, ts, tsx, json, md, txt, svg, …
 
-React/esbuild preview is **out of MVP** (Phase 7).
+React/esbuild live preview remains out of MVP (later phase).

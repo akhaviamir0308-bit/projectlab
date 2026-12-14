@@ -5,17 +5,35 @@ import { usePreferences } from './shared/hooks/usePreferences'
 import { useProjects } from './shared/hooks/useProjects'
 import { Dashboard } from './app/Dashboard'
 import { Workspace } from './app/Workspace'
+import {
+  downloadBlob,
+  downloadFullProjectExport,
+} from './core/exportService'
+import {
+  importProjectJson,
+  type ProjectImportReport,
+} from './core/projectImport'
 import './styles/global.css'
 
 type Page = 'dashboard' | 'workspace'
 
 export default function App() {
   const { language, theme, toggleLanguage, toggleTheme } = usePreferences()
-  const { projects, storageError, persist, create, remove } = useProjects()
+  const {
+    projects,
+    storageError,
+    memoryMode,
+    saveStatus,
+    persist,
+    create,
+    remove,
+    retryStorage,
+  } = useProjects()
 
   const [page, setPage] = useState<Page>('dashboard')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [tab, setTab] = useState<WorkspaceTab>('files')
+  const [retrying, setRetrying] = useState(false)
 
   const t = useMemo(() => getTranslations(language), [language])
   const isFa = language === 'fa'
@@ -54,6 +72,64 @@ export default function App() {
     setPage('dashboard')
   }
 
+  const handleImportProject = async (
+    file: File,
+  ): Promise<
+    | { ok: true; report: ProjectImportReport }
+    | { ok: false; errorKey: string; report?: ProjectImportReport }
+  > => {
+    const result = await importProjectJson(file)
+    if (!result.ok) {
+      return {
+        ok: false,
+        errorKey: result.errorKey,
+        report: result.report,
+      }
+    }
+    const saved = await persist(result.project)
+    if (!saved) {
+      return { ok: false, errorKey: 'storageError', report: result.report }
+    }
+    setActiveId(saved.id)
+    setTab('files')
+    setPage('workspace')
+    return { ok: true, report: result.report }
+  }
+
+  const handleRetryStorage = async () => {
+    setRetrying(true)
+    try {
+      await retryStorage()
+    } finally {
+      setRetrying(false)
+    }
+  }
+
+  const handleExportProjectBackup = (projectId?: string) => {
+    const target =
+      (projectId && projects.find(p => p.id === projectId)) ||
+      activeProject ||
+      projects[0]
+    if (!target) return
+    downloadFullProjectExport(target)
+  }
+
+  const handleExportAllBackup = () => {
+    if (projects.length === 0) return
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      version: 1,
+      projects,
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json',
+    })
+    const stamp = new Date().toISOString().slice(0, 10)
+    downloadBlob(`projectlab-all-backup-${stamp}.json`, blob)
+  }
+
+  const showStorageBanner = memoryMode || Boolean(storageError)
+
   if (page === 'workspace' && activeProject) {
     return (
       <Workspace
@@ -69,6 +145,12 @@ export default function App() {
         onToggleLanguage={toggleLanguage}
         onToggleTheme={toggleTheme}
         storageError={storageError}
+        memoryMode={memoryMode}
+        saveStatus={saveStatus}
+        showStorageBanner={showStorageBanner}
+        onRetryStorage={handleRetryStorage}
+        onExportBackup={() => handleExportProjectBackup(activeProject.id)}
+        retrying={retrying}
       />
     )
   }
@@ -85,6 +167,13 @@ export default function App() {
       onOpen={handleOpen}
       onCreate={handleCreate}
       onDelete={handleDelete}
+      onImportProject={handleImportProject}
+      storageError={storageError}
+      memoryMode={memoryMode}
+      showStorageBanner={showStorageBanner}
+      onRetryStorage={handleRetryStorage}
+      onExportBackup={handleExportAllBackup}
+      retrying={retrying}
     />
   )
 }

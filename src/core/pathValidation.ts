@@ -100,3 +100,38 @@ export function resolveUnderFolder(name: string, currentFolder: string): string 
   const folder = normalizePath(currentFolder)
   return folder ? `${folder}/${n}` : n
 }
+
+/**
+ * Rename a path (file or folder). For folders, rewrites all descendant paths.
+ * Returns null if invalid / conflict.
+ */
+export function renamePathInFiles(
+  files: import('./types').ProjectFile[],
+  fromPath: string,
+  toPathRaw: string,
+): import('./types').ProjectFile[] | null {
+  const from = normalizePath(fromPath)
+  const to = normalizePath(toPathRaw)
+  if (!from || !to || !isValidPath(to)) return null
+  if (from === to) return files
+  if (files.some(f => f.path === to)) return null
+  // prevent moving into own descendant
+  if (to.startsWith(from + '/')) return null
+
+  const now = new Date().toISOString()
+  return files
+    .map(f => {
+      if (f.path === from) {
+        return { ...f, path: to, updatedAt: now }
+      }
+      if (f.path.startsWith(from + '/')) {
+        return {
+          ...f,
+          path: to + f.path.slice(from.length),
+          updatedAt: now,
+        }
+      }
+      return f
+    })
+    .sort((a, b) => a.path.localeCompare(b.path))
+}

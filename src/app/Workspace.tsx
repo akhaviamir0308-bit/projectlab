@@ -3,11 +3,13 @@ import {
 } from 'lucide-react'
 import type { Project, WorkspaceTab, Language, Theme } from '../core/types'
 import type { TranslationKeys } from '../i18n'
+import type { SaveStatus } from '../shared/hooks/useProjects'
 import { FilesView } from '../features/files/FilesView'
 import { PreviewView } from '../features/preview/PreviewView'
 import { VersionsView } from '../features/versions/VersionsView'
 import { PublishView } from '../features/publish/PublishView'
 import { SettingsView } from '../features/settings/SettingsView'
+import { StorageBanner } from '../ui/StorageBanner'
 
 const TABS: { id: WorkspaceTab; icon: typeof FileCode2; labelKey: TranslationKeys }[] = [
   { id: 'files', icon: FileCode2, labelKey: 'tabFiles' },
@@ -30,6 +32,12 @@ interface WorkspaceProps {
   onToggleLanguage: () => void
   onToggleTheme: () => void
   storageError: string | null
+  memoryMode: boolean
+  saveStatus: SaveStatus
+  showStorageBanner: boolean
+  onRetryStorage: () => void
+  onExportBackup: () => void
+  retrying: boolean
 }
 
 export function Workspace({
@@ -45,6 +53,12 @@ export function Workspace({
   onToggleLanguage,
   onToggleTheme,
   storageError,
+  memoryMode,
+  saveStatus,
+  showStorageBanner,
+  onRetryStorage,
+  onExportBackup,
+  retrying,
 }: WorkspaceProps) {
   const statusLabel =
     project.status === 'active'
@@ -54,6 +68,15 @@ export function Workspace({
         : t.statusCompleted
 
   const tabLabel = t[TABS.find(x => x.id === tab)?.labelKey || 'tabFiles']
+
+  const saveStatusLabel =
+    saveStatus === 'saving'
+      ? t.saveStatusSaving
+      : saveStatus === 'saved'
+        ? t.saveStatusSaved
+        : saveStatus === 'error'
+          ? t.saveStatusError
+          : null
 
   return (
     <div className="app-shell">
@@ -93,6 +116,15 @@ export function Workspace({
             <span>{tabLabel}</span>
           </div>
           <div className="top-actions">
+            {saveStatusLabel && (
+              <span
+                className={`save-status save-status-${saveStatus}`}
+                role="status"
+                aria-live="polite"
+              >
+                {saveStatusLabel}
+              </span>
+            )}
             <button className="icon-button" title={t.language} type="button" onClick={onToggleLanguage}>
               <Languages size={18} />
               <span>{language === 'fa' ? 'EN' : 'فا'}</span>
@@ -103,15 +135,26 @@ export function Workspace({
           </div>
         </header>
 
-        {storageError && (
-          <div className="form-error" style={{ padding: '8px 20px' }}>
-            {t.storageError}: {storageError}
-          </div>
+        {showStorageBanner && (
+          <StorageBanner
+            message={memoryMode ? t.storageMemoryWarning : t.storageError}
+            detail={storageError}
+            t={t}
+            onRetry={onRetryStorage}
+            onExportBackup={onExportBackup}
+            retrying={retrying}
+          />
         )}
 
         <div className="content">
           {tab === 'files' && (
-            <FilesView project={project} onProjectChange={onProjectChange} t={t} isFa={isFa} />
+            <FilesView
+              project={project}
+              onProjectChange={onProjectChange}
+              t={t}
+              isFa={isFa}
+              theme={theme}
+            />
           )}
           {tab === 'preview' && (
             <PreviewView project={project} onProjectChange={onProjectChange} t={t} isFa={isFa} />

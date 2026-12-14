@@ -16,13 +16,42 @@ type StoreResult<T> =
 /** In-memory fallback when IDB fails */
 const memory = new Map<string, Project>()
 let useMemory = false
+let lastStorageError: string | null = null
+
+export function isMemoryMode(): boolean {
+  return useMemory
+}
+
+export function getLastStorageError(): string | null {
+  return lastStorageError
+}
+
+/**
+ * Try to leave memory mode and use IndexedDB again.
+ * Returns true if IDB appears usable.
+ */
+export async function tryResetStorage(): Promise<boolean> {
+  try {
+    const probeKey = 'pl:probe'
+    await set(probeKey, Date.now())
+    await del(probeKey)
+    useMemory = false
+    lastStorageError = null
+    return true
+  } catch (e) {
+    useMemory = true
+    lastStorageError = String(e)
+    return false
+  }
+}
 
 async function safeGet<T>(key: string): Promise<T | undefined> {
   if (useMemory) return memory.get(key) as T | undefined
   try {
     return await get<T>(key)
-  } catch {
+  } catch (e) {
     useMemory = true
+    lastStorageError = String(e)
     return memory.get(key) as T | undefined
   }
 }
@@ -34,8 +63,9 @@ async function safeSet(key: string, value: Project): Promise<void> {
   }
   try {
     await set(key, value)
-  } catch {
+  } catch (e) {
     useMemory = true
+    lastStorageError = String(e)
     memory.set(key, value)
   }
 }
@@ -47,8 +77,9 @@ async function safeDel(key: string): Promise<void> {
   }
   try {
     await del(key)
-  } catch {
+  } catch (e) {
     useMemory = true
+    lastStorageError = String(e)
     memory.delete(key)
   }
 }
@@ -58,8 +89,9 @@ async function readIndex(): Promise<string[]> {
   try {
     const idx = await get<string[]>(INDEX_KEY)
     return idx || []
-  } catch {
+  } catch (e) {
     useMemory = true
+    lastStorageError = String(e)
     return [...memory.keys()].map(k => k.replace(PREFIX, ''))
   }
 }
@@ -68,8 +100,9 @@ async function writeIndex(ids: string[]): Promise<void> {
   if (useMemory) return
   try {
     await set(INDEX_KEY, ids)
-  } catch {
+  } catch (e) {
     useMemory = true
+    lastStorageError = String(e)
   }
 }
 
@@ -105,6 +138,7 @@ export async function listProjects(): Promise<StoreResult<Project[]>> {
     projects.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     return { ok: true, data: projects }
   } catch (e) {
+    lastStorageError = String(e)
     return { ok: false, error: String(e) }
   }
 }
@@ -114,6 +148,7 @@ export async function getProject(id: string): Promise<StoreResult<Project | null
     const p = await safeGet<Project>(PREFIX + id)
     return { ok: true, data: p || null }
   } catch (e) {
+    lastStorageError = String(e)
     return { ok: false, error: String(e) }
   }
 }
@@ -127,8 +162,11 @@ export async function saveProject(project: Project): Promise<StoreResult<Project
       ids.push(updated.id)
       await writeIndex(ids)
     }
+    // If we fell back mid-write, still return ok (data is in memory)
+    // but caller can check isMemoryMode()
     return { ok: true, data: updated }
   } catch (e) {
+    lastStorageError = String(e)
     return { ok: false, error: String(e) }
   }
 }
@@ -140,6 +178,7 @@ export async function deleteProject(id: string): Promise<StoreResult<true>> {
     await writeIndex(ids)
     return { ok: true, data: true }
   } catch (e) {
+    lastStorageError = String(e)
     return { ok: false, error: String(e) }
   }
 }

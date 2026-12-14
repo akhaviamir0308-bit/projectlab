@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Download } from 'lucide-react'
 import type { Project, ProjectKind, ProjectStage, ProjectStatus } from '../../core/types'
 import type { TranslationKeys } from '../../i18n'
+import { downloadFullProjectExport } from '../../core/exportService'
 import { Button } from '../../ui/Button'
 
 interface Props {
@@ -38,6 +40,12 @@ export function SettingsView({ project, onProjectChange, t }: Props) {
       setSaveMessage(t.saved)
       setTimeout(() => setSaveMessage(''), 2000)
     })
+  }
+
+  const handleExportFull = () => {
+    downloadFullProjectExport(project)
+    setSaveMessage(t.exportDone)
+    setTimeout(() => setSaveMessage(''), 2000)
   }
 
   return (
@@ -94,9 +102,15 @@ export function SettingsView({ project, onProjectChange, t }: Props) {
             <option value="completed">{t.statusCompleted}</option>
           </select>
         </label>
-        <Button variant="primary" onClick={handleSave}>
-          {t.saveChanges}
-        </Button>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <Button variant="primary" onClick={handleSave}>
+            {t.saveChanges}
+          </Button>
+          <Button variant="secondary" onClick={handleExportFull} title={t.exportFullProjectDesc}>
+            <Download size={16} />
+            {t.exportFullProject}
+          </Button>
+        </div>
       </div>
     </section>
   )

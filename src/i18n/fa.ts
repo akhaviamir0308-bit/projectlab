@@ -1,6 +1,6 @@
 export const fa = {
   brand: 'ProjectLab',
-  versionLabel: 'نسخه ۰.۱',
+  versionLabel: 'نسخه ۰.۴',
 
   // nav
   tabFiles: 'فایل‌ها',
@@ -41,8 +41,14 @@ export const fa = {
   controlDocs: 'دفتر کنترل پروژه',
   saveFile: 'ذخیره',
   unsaved: 'ذخیره‌نشده',
+  closeTab: 'بستن تب',
   deleteFile: 'حذف فایل',
   searchFiles: 'جست‌وجوی فایل…',
+  searchInFiles: 'جست‌وجو در محتوای فایل‌ها…',
+  searchInFilesBtn: 'جست‌وجو در پروژه',
+  searchResults: 'نتایج جست‌وجو',
+  searchNoResults: 'موردی یافت نشد',
+  searchInFileHint: 'داخل فایل: Ctrl/Cmd+F برای یافتن و Ctrl/Cmd+H برای جایگزینی',
   fileNamePlaceholder: 'مسیر فایل، مثلاً index.html',
   currentFolder: 'پوشه فعلی',
   rootFolder: 'ریشه',
@@ -89,6 +95,9 @@ export const fa = {
   deleteSnapshot: 'حذف نسخه',
   confirmDeleteSnapshot: 'این نسخه حذف شود؟',
   confirmRestore: 'فایل‌های فعلی با این نسخه جایگزین می‌شوند. ادامه؟',
+  autoSnapshotLabel: 'نسخه خودکار',
+  promoteAuto: 'تبدیل به دستی',
+  promoteAutoPrompt: 'برچسب نسخه دستی را وارد کنید',
 
   // test labels
   tc_hasIndex: 'وجود index.html',
@@ -118,6 +127,8 @@ export const fa = {
   readiness: 'آمادگی',
   exportZip: 'خروجی ZIP',
   exportBackup: 'پشتیبان JSON',
+  exportFullProject: 'خروجی کامل پروژه (JSON)',
+  exportFullProjectDesc: 'فایل‌ها، اسنپ‌شات‌ها، QA، تست‌ها و متادیتا',
   markPublished: 'علامت‌گذاری منتشرشده',
   markedPublished: 'پروژه منتشرشده علامت خورد',
   exportDone: 'دانلود شد',
@@ -131,6 +142,9 @@ export const fa = {
   status: 'وضعیت',
   saveChanges: 'ذخیره تغییرات',
   saved: 'ذخیره شد',
+  saveStatusSaving: 'در حال ذخیره…',
+  saveStatusSaved: 'ذخیره شد',
+  saveStatusError: 'خطا در ذخیره',
 
   // stages / status
   discovery: 'کشف نیاز',
@@ -150,6 +164,58 @@ export const fa = {
   zipInvalid: 'فایل ZIP نامعتبر است',
   zipEmpty: 'ZIP خالی است یا فایل مجاز ندارد',
   storageError: 'خطا در ذخیره‌سازی محلی',
+  storageMemoryWarning: 'ذخیره‌سازی مرورگر در دسترس نیست',
+  storageMemoryHint:
+    'تغییرات فقط در حافظه موقت نگه داشته می‌شوند و با بستن مرورگر از بین می‌روند. همین حالا پشتیبان بگیرید.',
+  storageRetry: 'تلاش مجدد',
+  storageRetrying: 'در حال تلاش…',
+  exportBackupNow: 'خروجی پشتیبان بگیر',
+
+  // full project import
+  importProject: 'ورود پروژه (JSON)',
+  importProjectDesc: 'فایل خروجی کامل ProjectLab را وارد کنید',
+  importSuccess: 'پروژه وارد شد',
+  importInvalidJson: 'فایل JSON نامعتبر است',
+  importInvalidStructure: 'ساختار فایل پروژه شناخته نشد',
+  importReadFailed: 'خواندن فایل ممکن نشد',
+  importNoValidFiles: 'هیچ فایل مجازی در بسته نبود',
+  importReportTitle: 'گزارش ورود',
+  importAccepted: 'فایل پذیرفته‌شده',
+  importRejected: 'ردشده',
+  importRejectInvalidPath: 'مسیر نامعتبر',
+  importRejectExtension: 'پسوند غیرمجاز',
+  importRejectFileTooLarge: 'حجم فایل بیش از حد',
+  importRejectTooManyFiles: 'تعداد فایل بیش از حد',
+  importRejectTotalTooLarge: 'حجم کل بیش از حد',
+  importRejectStructure: 'ساختار نامعتبر',
+  importRejectEmpty: 'محتوا خالی',
+  importWarningLegacy: 'فرمت قدیمی — به‌عنوان پروژه جدید وارد شد',
+  importWarningPartial: 'بعضی فایل‌ها رد شدند',
+
+  // limits transparency
+  limitsFiles: 'فایل‌ها',
+  limitsSize: 'حجم',
+  limitsHint: 'محدودیت‌های پروژه نسبت به سقف مجاز',
+  limitsNear: 'نزدیک به سقف',
+  limitsReached: 'سقف پر شده',
+  limitsAtFiles: 'تعداد فایل به سقف رسیده است',
+  limitsAtSize: 'حجم کل به سقف رسیده است',
+  limitsFileTooLarge: 'این فایل از سقف حجم مجاز بزرگ‌تر است',
+
+  fileTemplate: 'قالب فایل',
+  template_blank: 'خالی',
+  template_html: 'HTML',
+  template_css: 'CSS',
+  template_js: 'JavaScript',
+  template_tsx: 'TSX',
+  rename: 'تغییر نام',
+  renamePrompt: 'مسیر جدید را وارد کنید',
+  renameFailed: 'تغییر نام ممکن نشد (مسیر نامعتبر یا تکراری)',
+  zipImportMode: 'حالت ورود ZIP',
+  zipModeMerge: 'ادغام',
+  zipModeReplace: 'جایگزینی کامل',
+  zipImportReport: 'گزارش ورود ZIP',
+  zipReadError: 'خواندن فایل داخل ZIP ممکن نشد',
 } as const
 
 export type FaKeys = keyof typeof fa
