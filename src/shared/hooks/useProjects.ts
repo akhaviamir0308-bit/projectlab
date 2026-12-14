@@ -15,10 +15,10 @@ export function useProjects() {
 
   const refresh = useCallback(async () => {
     const res = await listProjects()
-    if (res.ok) {
+    if (res.ok === true) {
       setProjects(res.data)
       setStorageError(null)
-    } else {
+    } else if (res.ok === false) {
       setStorageError(res.error)
     }
     setStorageReady(true)
@@ -30,7 +30,7 @@ export function useProjects() {
 
   const persist = useCallback(async (project: Project): Promise<Project | null> => {
     const res = await saveProject(project)
-    if (res.ok) {
+    if (res.ok === true) {
       setProjects(prev => {
         const others = prev.filter(p => p.id !== res.data.id)
         return [res.data, ...others].sort((a, b) =>
@@ -40,7 +40,7 @@ export function useProjects() {
       setStorageError(null)
       return res.data
     }
-    setStorageError(res.error)
+    if (res.ok === false) setStorageError(res.error)
     return null
   }, [])
 
@@ -54,12 +54,12 @@ export function useProjects() {
 
   const remove = useCallback(async (id: string) => {
     const res = await deleteProject(id)
-    if (res.ok) {
+    if (res.ok === true) {
       setProjects(prev => prev.filter(p => p.id !== id))
       setStorageError(null)
       return true
     }
-    setStorageError(res.error)
+    if (res.ok === false) setStorageError(res.error)
     return false
   }, [])
 

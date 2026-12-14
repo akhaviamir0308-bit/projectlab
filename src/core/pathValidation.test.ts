@@ -81,7 +81,7 @@ describe('canCreatePath', () => {
     // index.html is a file — cannot create index.html/foo
     const r = canCreatePath('index.html/extra.js', 'file', existing)
     expect(r.ok).toBe(false)
-    if (!r.ok) expect(r.errorKey).toBe('pathConflict')
+    if (r.ok === false) expect(r.errorKey).toBe('pathConflict')
   })
 
   it('rejects creating file that is prefix of existing children', () => {

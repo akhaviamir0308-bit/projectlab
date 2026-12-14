@@ -1,7 +1,7 @@
 /**
  * Snapshot helpers — pure.
  */
-import type { Project, ProjectFile, Snapshot, ProjectStage } from './types'
+import type { Project, ProjectFile, Snapshot } from './types'
 import { uid } from './uid'
 
 function deepCopyFiles(files: ProjectFile[]): ProjectFile[] {
@@ -28,7 +28,7 @@ export function createSnapshot(
 
 /** Apply a snapshot's files onto a project (returns new project fields). */
 export function restoreSnapshot(
-  project: Project,
+  _project: Project,
   snap: Snapshot,
 ): Pick<Project, 'files' | 'updatedAt'> {
   return {

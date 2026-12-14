@@ -2,7 +2,7 @@
  * Project persistence via IndexedDB (idb-keyval).
  * Falls back to in-memory if IDB is unavailable (e.g. private mode edge cases).
  */
-import { get, set, del, keys } from 'idb-keyval'
+import { get, set, del } from 'idb-keyval'
 import type { Project, ProjectKind, ProjectStage, ProjectStatus } from './types'
 import { uid } from './uid'
 

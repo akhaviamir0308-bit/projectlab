@@ -38,7 +38,7 @@ export function FilesView({ project, onProjectChange, t, isFa }: Props) {
     setFileError('')
     const resolved = resolveUnderFolder(newPath, currentFolder)
     const check = canCreatePath(resolved, kind, files)
-    if (!check.ok) {
+    if (check.ok === false) {
       setFileError(t[check.errorKey])
       return
     }
@@ -122,7 +122,7 @@ export function FilesView({ project, onProjectChange, t, isFa }: Props) {
     if (!list?.[0]) return
     setFileError('')
     const result = await importZipFiles(list[0])
-    if (!result.ok) {
+    if (result.ok === false) {
       const key = result.errorKey as TranslationKeys
       setFileError(t[key] || result.errorKey)
       return
