@@ -1,7 +1,14 @@
 /**
  * Evidence-based quality score — pure.
+ * Stage 2: actionable issues with paths.
  */
-import type { Project, QualityLevel, QualityReport, TestReport } from './types'
+import type {
+  Project,
+  QualityIssue,
+  QualityLevel,
+  QualityReport,
+  TestReport,
+} from './types'
 import { QA_KEYS } from './types'
 
 const LEVEL_LABELS: Record<QualityLevel, { fa: string; en: string }> = {
@@ -24,7 +31,12 @@ const LEVEL_LABELS: Record<QualityLevel, { fa: string; en: string }> = {
 }
 
 /** Critical check ids that can block publish */
-const CRITICAL_IDS = new Set(['noSecrets', 'hasIndex', 'notEmpty'])
+const CRITICAL_IDS = new Set([
+  'noSecrets',
+  'hasIndex',
+  'notEmpty',
+  'hasPackageJson',
+])
 
 export function buildQualityReport(
   project: Project,
@@ -35,14 +47,34 @@ export function buildQualityReport(
   const critical: string[] = []
   const warnings: string[] = []
   const strengths: string[] = []
+  const issues: QualityIssue[] = []
 
   const checks = testReport?.checks || []
   const failed = checks.filter(c => !c.ok)
   const passed = checks.filter(c => c.ok)
 
   for (const c of failed) {
-    if (CRITICAL_IDS.has(c.id)) critical.push(c.id)
-    else warnings.push(c.id)
+    const isCritical =
+      c.severity === 'critical' || CRITICAL_IDS.has(c.id)
+    if (isCritical) {
+      critical.push(c.id)
+      issues.push({
+        id: c.id,
+        severity: 'critical',
+        labelKey: c.labelKey,
+        detail: c.detail,
+        paths: c.paths || [],
+      })
+    } else if (c.severity !== 'info') {
+      warnings.push(c.id)
+      issues.push({
+        id: c.id,
+        severity: 'warning',
+        labelKey: c.labelKey,
+        detail: c.detail,
+        paths: c.paths || [],
+      })
+    }
   }
   for (const c of passed) strengths.push(c.id)
 
@@ -77,5 +109,6 @@ export function buildQualityReport(
     warnings,
     strengths,
     publishBlocked,
+    issues,
   }
 }

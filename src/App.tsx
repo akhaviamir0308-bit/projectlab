@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { WorkspaceTab } from './core/types'
 import { getTranslations } from './i18n'
 import { usePreferences } from './shared/hooks/usePreferences'
@@ -13,6 +13,7 @@ import {
   importProjectJson,
   type ProjectImportReport,
 } from './core/projectImport'
+import { ShortcutsHelp } from './ui/ShortcutsHelp'
 import './styles/global.css'
 
 type Page = 'dashboard' | 'workspace'
@@ -34,10 +35,32 @@ export default function App() {
   const [activeId, setActiveId] = useState<string | null>(null)
   const [tab, setTab] = useState<WorkspaceTab>('files')
   const [retrying, setRetrying] = useState(false)
+  const [showShortcuts, setShowShortcuts] = useState(false)
 
   const t = useMemo(() => getTranslations(language), [language])
   const isFa = language === 'fa'
   const activeProject = projects.find(p => p.id === activeId) || null
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const tag = target?.tagName?.toLowerCase()
+      const typing =
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        target?.isContentEditable
+      if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault()
+        setShowShortcuts(true)
+      }
+      if (e.key === 'Escape') {
+        setShowShortcuts(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const handleCreate = async (input: {
     name: string
@@ -130,50 +153,66 @@ export default function App() {
 
   const showStorageBanner = memoryMode || Boolean(storageError)
 
+  const shortcutsOverlay = (
+    <ShortcutsHelp
+      open={showShortcuts}
+      onClose={() => setShowShortcuts(false)}
+      t={t}
+      isFa={isFa}
+    />
+  )
+
   if (page === 'workspace' && activeProject) {
     return (
-      <Workspace
-        project={activeProject}
-        tab={tab}
-        onTabChange={setTab}
-        onBack={handleBack}
-        onProjectChange={persist}
+      <>
+        <Workspace
+          project={activeProject}
+          tab={tab}
+          onTabChange={setTab}
+          onBack={handleBack}
+          onProjectChange={persist}
+          t={t}
+          isFa={isFa}
+          language={language}
+          theme={theme}
+          onToggleLanguage={toggleLanguage}
+          onToggleTheme={toggleTheme}
+          storageError={storageError}
+          memoryMode={memoryMode}
+          saveStatus={saveStatus}
+          showStorageBanner={showStorageBanner}
+          onRetryStorage={handleRetryStorage}
+          onExportBackup={() => handleExportProjectBackup(activeProject.id)}
+          retrying={retrying}
+        />
+        {shortcutsOverlay}
+      </>
+    )
+  }
+
+  return (
+    <>
+      <Dashboard
+        projects={projects}
         t={t}
         isFa={isFa}
         language={language}
         theme={theme}
         onToggleLanguage={toggleLanguage}
         onToggleTheme={toggleTheme}
+        onOpen={handleOpen}
+        onCreate={handleCreate}
+        onDelete={handleDelete}
+        onImportProject={handleImportProject}
         storageError={storageError}
         memoryMode={memoryMode}
-        saveStatus={saveStatus}
         showStorageBanner={showStorageBanner}
         onRetryStorage={handleRetryStorage}
-        onExportBackup={() => handleExportProjectBackup(activeProject.id)}
+        onExportBackup={handleExportAllBackup}
         retrying={retrying}
+        onOpenShortcuts={() => setShowShortcuts(true)}
       />
-    )
-  }
-
-  return (
-    <Dashboard
-      projects={projects}
-      t={t}
-      isFa={isFa}
-      language={language}
-      theme={theme}
-      onToggleLanguage={toggleLanguage}
-      onToggleTheme={toggleTheme}
-      onOpen={handleOpen}
-      onCreate={handleCreate}
-      onDelete={handleDelete}
-      onImportProject={handleImportProject}
-      storageError={storageError}
-      memoryMode={memoryMode}
-      showStorageBanner={showStorageBanner}
-      onRetryStorage={handleRetryStorage}
-      onExportBackup={handleExportAllBackup}
-      retrying={retrying}
-    />
+      {shortcutsOverlay}
+    </>
   )
 }

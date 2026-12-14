@@ -274,12 +274,22 @@ export async function importProjectJson(file: File): Promise<ProjectImportResult
     testReport = {
       checks: projectRaw.testReport.checks
         .filter(isObject)
-        .map(c => ({
-          id: asString(c.id) || uid('check'),
-          labelKey: asString(c.labelKey),
-          ok: Boolean(c.ok),
-          detail: asString(c.detail),
-        })),
+        .map(c => {
+          const paths = Array.isArray(c.paths)
+            ? c.paths.filter((x): x is string => typeof x === 'string').slice(0, 20)
+            : undefined
+          const sev = c.severity
+          const severity =
+            sev === 'critical' || sev === 'warning' || sev === 'info' ? sev : undefined
+          return {
+            id: asString(c.id) || uid('check'),
+            labelKey: asString(c.labelKey),
+            ok: Boolean(c.ok),
+            detail: asString(c.detail),
+            ...(paths && paths.length ? { paths } : {}),
+            ...(severity ? { severity } : {}),
+          }
+        }),
       ranAt: asString(projectRaw.testReport.ranAt) || now,
     }
   }

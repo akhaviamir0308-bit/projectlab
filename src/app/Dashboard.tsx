@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
-  FolderKanban, Plus, Trash2, Sparkles, Languages, Sun, Moon, Upload,
+  FolderKanban, Plus, Trash2, Sparkles, Languages, Sun, Moon, Upload, Search,
 } from 'lucide-react'
-import type { Project, ProjectKind, Language, Theme } from '../core/types'
+import type { Project, ProjectKind, ProjectStatus, Language, Theme } from '../core/types'
 import type { TranslationKeys } from '../i18n'
 import type { ProjectImportReport } from '../core/projectImport'
 import { rejectReasonKey } from '../core/projectImport'
@@ -33,7 +33,11 @@ interface DashboardProps {
   onRetryStorage: () => void
   onExportBackup: () => void
   retrying: boolean
+  onOpenShortcuts?: () => void
 }
+
+type StatusFilter = 'all' | ProjectStatus
+type KindFilter = 'all' | ProjectKind
 
 export function Dashboard({
   projects,
@@ -53,6 +57,7 @@ export function Dashboard({
   onRetryStorage,
   onExportBackup,
   retrying,
+  onOpenShortcuts,
 }: DashboardProps) {
   const [showCreate, setShowCreate] = useState(false)
   const [name, setName] = useState('')
@@ -63,6 +68,23 @@ export function Dashboard({
   const [importError, setImportError] = useState('')
   const [importReport, setImportReport] = useState<ProjectImportReport | null>(null)
   const [importing, setImporting] = useState(false)
+
+  const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [kindFilter, setKindFilter] = useState<KindFilter>('all')
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return projects.filter(p => {
+      if (statusFilter !== 'all' && p.status !== statusFilter) return false
+      if (kindFilter !== 'all' && p.kind !== kindFilter) return false
+      if (!q) return true
+      return (
+        p.name.toLowerCase().includes(q) ||
+        (p.description || '').toLowerCase().includes(q)
+      )
+    })
+  }, [projects, query, statusFilter, kindFilter])
 
   const handleCreate = async () => {
     if (!name.trim()) {
@@ -114,6 +136,11 @@ export function Dashboard({
         <div className="ai-hint" style={{ padding: '8px 10px' }}>
           <Sparkles size={16} />
           <div style={{ marginTop: 6 }}>{t.versionLabel}</div>
+          {onOpenShortcuts && (
+            <button type="button" className="text-button" style={{ marginTop: 8 }} onClick={onOpenShortcuts}>
+              {t.shortcutsTitle} (?)
+            </button>
+          )}
         </div>
       </aside>
 
@@ -174,6 +201,43 @@ export function Dashboard({
             </div>
           </div>
 
+          {projects.length > 0 && (
+            <div className="dashboard-filters">
+              <label className="dashboard-search">
+                <Search size={16} />
+                <input
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  placeholder={t.dashboardSearch}
+                  aria-label={t.dashboardSearch}
+                />
+              </label>
+              <select
+                value={statusFilter}
+                onChange={e => setStatusFilter(e.target.value as StatusFilter)}
+                aria-label={t.status}
+              >
+                <option value="all">{t.filterAllStatuses}</option>
+                <option value="active">{t.statusActive}</option>
+                <option value="completed">{t.statusCompleted}</option>
+                <option value="archived">{t.statusArchived}</option>
+              </select>
+              <select
+                value={kindFilter}
+                onChange={e => setKindFilter(e.target.value as KindFilter)}
+                aria-label={t.projectKind}
+              >
+                <option value="all">{t.filterAllKinds}</option>
+                <option value="static">{t.kindStatic}</option>
+                <option value="react-vite">{t.kindReact}</option>
+                <option value="needs-backend">{t.kindBackend}</option>
+              </select>
+              <span className="ai-hint">
+                {filtered.length} / {projects.length}
+              </span>
+            </div>
+          )}
+
           {importError && <div className="form-error" style={{ marginBottom: 12 }}>{importError}</div>}
 
           {importReport && (
@@ -218,17 +282,42 @@ export function Dashboard({
           )}
 
           {projects.length === 0 ? (
-            <EmptyState icon={<FolderKanban size={28} />} title={t.noProjects} />
+            <EmptyState icon={<FolderKanban size={28} />} title={t.noProjects}>
+              <p className="muted" style={{ marginTop: 8 }}>{t.dashboardEmptyHint}</p>
+              <div style={{ marginTop: 12 }}>
+                <Button variant="primary" onClick={() => setShowCreate(true)}>
+                  <Plus size={16} />
+                  {t.newProject}
+                </Button>
+              </div>
+            </EmptyState>
+          ) : filtered.length === 0 ? (
+            <EmptyState title={t.dashboardNoMatches}>
+              <p className="muted" style={{ marginTop: 8 }}>{t.dashboardNoMatchesHint}</p>
+              <div style={{ marginTop: 12 }}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setQuery('')
+                    setStatusFilter('all')
+                    setKindFilter('all')
+                  }}
+                >
+                  {t.dashboardClearFilters}
+                </Button>
+              </div>
+            </EmptyState>
           ) : (
             <div className="card-grid">
-              {projects.map(p => (
+              {filtered.map(p => (
                 <div key={p.id} className="project-card">
                   <h3>{p.name}</h3>
                   <p className="muted" style={{ margin: 0, minHeight: 40 }}>
                     {p.description || (isFa ? 'بدون توضیح' : 'No description')}
                   </p>
                   <small className="muted">
-                    {t[p.stage]} · {p.files.filter(f => f.kind === 'file').length} files
+                    {t[p.stage]} · {t[p.status === 'active' ? 'statusActive' : p.status === 'archived' ? 'statusArchived' : 'statusCompleted']} ·{' '}
+                    {p.files.filter(f => f.kind === 'file').length} files
                   </small>
                   <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
                     <Button variant="primary" onClick={() => onOpen(p.id)}>
@@ -246,55 +335,43 @@ export function Dashboard({
               ))}
             </div>
           )}
+
+          {showCreate && (
+            <div className="modal-backdrop" onClick={() => setShowCreate(false)}>
+              <div className="modal-card" onClick={e => e.stopPropagation()}>
+                <h2>{t.newProject}</h2>
+                <div className="settings-form">
+                  <label>
+                    <span>{t.projectName}</span>
+                    <input value={name} onChange={e => setName(e.target.value)} autoFocus />
+                  </label>
+                  <label>
+                    <span>{t.description}</span>
+                    <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} />
+                  </label>
+                  <label>
+                    <span>{t.projectKind}</span>
+                    <select value={kind} onChange={e => setKind(e.target.value as ProjectKind)}>
+                      <option value="static">{t.kindStatic}</option>
+                      <option value="react-vite">{t.kindReact}</option>
+                      <option value="needs-backend">{t.kindBackend}</option>
+                    </select>
+                  </label>
+                  {formError && <div className="form-error">{formError}</div>}
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <Button variant="primary" onClick={() => void handleCreate()} disabled={busy}>
+                      {t.create}
+                    </Button>
+                    <Button variant="secondary" onClick={() => setShowCreate(false)}>
+                      {t.cancel}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </main>
-
-      {showCreate && (
-        <div className="modal-backdrop" onClick={() => !busy && setShowCreate(false)}>
-          <div className="modal" onClick={e => e.stopPropagation()}>
-            <h2>{t.newProject}</h2>
-            <label>
-              <span>{t.projectName}</span>
-              <input
-                value={name}
-                onChange={e => setName(e.target.value)}
-                autoFocus
-                disabled={busy}
-              />
-            </label>
-            <label>
-              <span>{t.description}</span>
-              <textarea
-                value={description}
-                onChange={e => setDescription(e.target.value)}
-                rows={2}
-                disabled={busy}
-              />
-            </label>
-            <label>
-              <span>{t.projectKind}</span>
-              <select
-                value={kind}
-                onChange={e => setKind(e.target.value as ProjectKind)}
-                disabled={busy}
-              >
-                <option value="static">{t.kindStatic}</option>
-                <option value="react-vite">{t.kindReact}</option>
-                <option value="needs-backend">{t.kindBackend}</option>
-              </select>
-            </label>
-            {formError && <div className="form-error">{formError}</div>}
-            <div className="modal-actions">
-              <Button variant="secondary" onClick={() => setShowCreate(false)} disabled={busy}>
-                {t.cancel}
-              </Button>
-              <Button variant="primary" onClick={() => void handleCreate()} disabled={busy}>
-                {t.create}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

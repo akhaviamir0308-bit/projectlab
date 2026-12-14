@@ -38,6 +38,12 @@ import {
   templateById,
   type FileTemplateId,
 } from './fileTemplates'
+import {
+  loadUserTemplates,
+  addUserTemplate,
+  removeUserTemplate,
+  type UserTemplate,
+} from '../../core/userTemplates'
 
 const AUTO_SAVE_MS = 500
 
@@ -63,6 +69,8 @@ export function FilesView({ project, onProjectChange, t, isFa, theme }: Props) {
   const [contentHits, setContentHits] = useState<SearchHit[]>([])
   const [showContentSearch, setShowContentSearch] = useState(false)
   const [fileTemplate, setFileTemplate] = useState<FileTemplateId>('blank')
+  const [userTemplates, setUserTemplates] = useState<UserTemplate[]>(() => loadUserTemplates())
+  const [userTemplateId, setUserTemplateId] = useState<string>('')
   const [zipMode, setZipMode] = useState<'merge' | 'replace'>('merge')
   const [zipReport, setZipReport] = useState<ZipImportReport | null>(null)
   const tabsHydrated = useRef<string | null>(null)
@@ -180,8 +188,20 @@ export function FilesView({ project, onProjectChange, t, isFa, theme }: Props) {
 
   const handleCreateFile = (kind: 'file' | 'folder') => {
     setFileError('')
-    const tpl = kind === 'file' ? templateById(fileTemplate) : null
-    const nameOrPath = newPath.trim() || (tpl ? tpl.defaultName : '')
+    let defaultName = ''
+    let initialContent: string | undefined
+    if (kind === 'file') {
+      if (userTemplateId) {
+        const ut = userTemplates.find(x => x.id === userTemplateId)
+        defaultName = ut?.defaultName || 'untitled.txt'
+        initialContent = ut?.content || ''
+      } else {
+        const tpl = templateById(fileTemplate)
+        defaultName = tpl.defaultName
+        initialContent = tpl.content
+      }
+    }
+    const nameOrPath = newPath.trim() || defaultName
     const resolved = resolveUnderFolder(nameOrPath, currentFolder)
     const check = canCreatePath(resolved, kind, files)
     if (check.ok === false) {
@@ -189,7 +209,6 @@ export function FilesView({ project, onProjectChange, t, isFa, theme }: Props) {
       return
     }
     const path = normalizePath(resolved)
-    const initialContent = kind === 'file' ? tpl?.content || '' : undefined
     if (kind === 'file') {
       const exceed = wouldExceedLimits(files, path, initialContent || '')
       if (exceed === 'too_many_files') {
@@ -369,7 +388,30 @@ export function FilesView({ project, onProjectChange, t, isFa, theme }: Props) {
     openFileInTab(f)
   }
 
-  const visible = files.filter(
+  const handleSaveAsUserTemplate = () => {
+    const f = files.find(x => x.id === selectedFileId)
+    if (!f || f.kind !== 'file') return
+    const label = window.prompt(t.saveAsTemplatePrompt, f.path.split('/').pop() || 'template')
+    if (!label || !label.trim()) return
+    const next = addUserTemplate({
+      name: label.trim(),
+      defaultName: f.path.split('/').pop() || 'untitled.txt',
+      content: editorDirty ? editorContent : (f.content || ''),
+    })
+    setUserTemplates(next)
+    setSaveMessage(t.saved)
+    setTimeout(() => setSaveMessage(''), 2000)
+  }
+
+  const handleDeleteUserTemplate = () => {
+    if (!userTemplateId) return
+    if (!window.confirm(t.confirmDeleteTemplate)) return
+    const next = removeUserTemplate(userTemplateId)
+    setUserTemplates(next)
+    setUserTemplateId('')
+  }
+
+    const visible = files.filter(
     f => !fileSearch.trim() || f.path.toLowerCase().includes(fileSearch.trim().toLowerCase()),
   )
 
@@ -438,17 +480,44 @@ export function FilesView({ project, onProjectChange, t, isFa, theme }: Props) {
         />
         <select
           className="files-path-input"
-          value={fileTemplate}
-          onChange={e => setFileTemplate(e.target.value as FileTemplateId)}
+          value={userTemplateId ? `user:${userTemplateId}` : fileTemplate}
+          onChange={e => {
+            const v = e.target.value
+            if (v.startsWith('user:')) {
+              setUserTemplateId(v.slice(5))
+            } else {
+              setUserTemplateId('')
+              setFileTemplate(v as FileTemplateId)
+            }
+          }}
           title={t.fileTemplate}
-          style={{ maxWidth: 140 }}
+          style={{ maxWidth: 180 }}
         >
           {FILE_TEMPLATES.map(tpl => (
             <option key={tpl.id} value={tpl.id}>
               {t[`template_${tpl.id}` as TranslationKeys] || tpl.id}
             </option>
           ))}
+          {userTemplates.length > 0 && (
+            <optgroup label={t.userTemplates}>
+              {userTemplates.map(ut => (
+                <option key={ut.id} value={`user:${ut.id}`}>
+                  {ut.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
+        {selectedFileId && (
+          <Button variant="secondary" onClick={handleSaveAsUserTemplate} title={t.saveAsTemplate}>
+            {t.saveAsTemplate}
+          </Button>
+        )}
+        {userTemplateId && (
+          <Button variant="text" onClick={handleDeleteUserTemplate} title={t.deleteTemplate}>
+            {t.deleteTemplate}
+          </Button>
+        )}
         <Button variant="secondary" onClick={() => handleCreateFile('file')}>
           <FilePlus2 size={16} />
           {t.createFile}

@@ -1,4 +1,4 @@
-# ProjectLab v0.4.0
+# ProjectLab v0.6.0
 
 Lightweight project workbench for static HTML/CSS/JS sites (and React/Vite project shells).
 

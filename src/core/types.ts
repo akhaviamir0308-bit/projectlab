@@ -46,6 +46,10 @@ export interface TestCheck {
   labelKey: string
   ok: boolean
   detail: string
+  /** Optional file paths related to this check (for jump-to-problem) */
+  paths?: string[]
+  /** Severity: critical blocks publish */
+  severity?: 'critical' | 'warning' | 'info'
 }
 
 export interface TestReport {
@@ -54,6 +58,14 @@ export interface TestReport {
 }
 
 export type QualityLevel = 'blocked' | 'needs_work' | 'almost' | 'ready'
+
+export interface QualityIssue {
+  id: string
+  severity: 'critical' | 'warning'
+  labelKey: string
+  detail: string
+  paths: string[]
+}
 
 export interface QualityReport {
   score: number
@@ -64,6 +76,8 @@ export interface QualityReport {
   warnings: string[]
   strengths: string[]
   publishBlocked: boolean
+  /** Actionable issues with paths for UI jump */
+  issues: QualityIssue[]
 }
 
 export interface Project {
