@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.7.0] — 2026-12-14
+
+Documentation & v1 readiness.
+
+### Added
+- `docs/USER.md` — daily workflow guide
+- `docs/V1_CHECKLIST.md` — criteria before tagging 1.0.0
+- README rewritten for current stages, limits table, honesty table
+
+### Changed
+- `docs/PHASES.md` aligned with roadmap stages 0–4 + docs
+
+## [0.6.1] — 2026-12-14
+
+Stage 4.6 — bilingual product tour.
+
+### Added
+- First-run product tour (7 steps, fa/en)
+- Persist “tour done” in localStorage
+- Restart tour from dashboard sidebar
+
 ## [0.6.0] — 2026-12-14
 
 Stage 4 — polish & scale (first wave).

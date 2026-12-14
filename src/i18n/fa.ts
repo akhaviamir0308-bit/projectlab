@@ -1,6 +1,6 @@
 export const fa = {
   brand: 'ProjectLab',
-  versionLabel: 'نسخه ۰.۶',
+  versionLabel: 'نسخه ۰.۷',
 
   // nav
   tabFiles: 'فایل‌ها',
@@ -312,6 +312,28 @@ export const fa = {
   saveAsTemplatePrompt: 'نام قالب را وارد کنید',
   deleteTemplate: 'حذف قالب',
   confirmDeleteTemplate: 'این قالب حذف شود؟',
+
+  // stage 4.6 — product tour
+  tourTitle: 'راهنمای شروع ProjectLab',
+  tourSkip: 'رد کردن',
+  tourBack: 'قبلی',
+  tourNext: 'بعدی',
+  tourFinish: 'شروع کار',
+  tourRestart: 'نمایش مجدد راهنما',
+  tour_welcome_title: 'خوش آمدید',
+  tour_welcome_body: 'ProjectLab محیط سبک داخل مرورگر برای فایل، پیش‌نمایش، نسخه و آمادگی انتشار است — بدون deploy واقعی.',
+  tour_create_title: 'ساخت پروژه',
+  tour_create_body: 'با «پروژه جدید» شروع کنید یا یک خروجی JSON وارد کنید. نوع پروژه (استاتیک / React / Backend) را درست انتخاب کنید.',
+  tour_files_title: 'فایل‌ها و ادیتور',
+  tour_files_body: 'فایل بسازید، ZIP وارد کنید، یا starter را بکارید. ادیتور با highlight و چندتب آماده کار روزانه است. Ctrl/Cmd+S ذخیره می‌کند.',
+  tour_preview_title: 'پیش‌نمایش صادق',
+  tour_preview_body: 'تب Preview صفحات HTML را نشان می‌دهد. اگر چیزی پشتیبانی نشود (مثل ES module یا React bundle)، سیستم آن را پنهان نمی‌کند.',
+  tour_versions_title: 'نسخه و تست',
+  tour_versions_body: 'قبل از تغییر بزرگ snapshot بگیرید و تست‌های ساختاری را اجرا کنید تا مشکلات زود دیده شوند.',
+  tour_publish_title: 'آمادگی انتشار',
+  tour_publish_body: 'جریان Publish: تست → امتیاز → چک‌لیست → snapshot → خروجی ZIP/JSON → راهنما. وقتی مسدود نباشد می‌توانید «منتشرشده» علامت بزنید.',
+  tour_done_title: 'آماده هستید',
+  tour_done_body: 'هدف: زیر چند دقیقه به اولین preview برسید. هر وقت خواستید از سایدبار «نمایش مجدد راهنما» را بزنید. میانبرها با ؟ باز می‌شوند.',
 
 } as const
 

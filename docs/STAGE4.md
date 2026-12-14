@@ -1,12 +1,12 @@
-# Stage 4 — Polish & scale (v0.6.0 first wave)
+# Stage 4 — Polish & scale
 
-## Done
-- Dashboard filters (name, status, kind)
-- Empty states with actions
-- Shortcuts help overlay (`?`)
-- User templates in localStorage
+## v0.6.0
+- Dashboard filters, empty CTAs, shortcuts help, user templates
 
-## Later (same stage / next patch)
-- Virtualized tree for large projects
-- Guided bilingual tour
+## v0.6.1
+- Bilingual first-run product tour + restart from sidebar
+
+## Still optional later
+- Virtualized file tree (only if real projects approach LIMITS)
+- Guided spotlight tour tied to DOM anchors
 - Measured LIMITS revision

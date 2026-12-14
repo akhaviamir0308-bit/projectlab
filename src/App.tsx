@@ -14,6 +14,8 @@ import {
   type ProjectImportReport,
 } from './core/projectImport'
 import { ShortcutsHelp } from './ui/ShortcutsHelp'
+import { ProductTour } from './ui/ProductTour'
+import { isTourDone, resetTourDone } from './core/tour'
 import './styles/global.css'
 
 type Page = 'dashboard' | 'workspace'
@@ -36,6 +38,7 @@ export default function App() {
   const [tab, setTab] = useState<WorkspaceTab>('files')
   const [retrying, setRetrying] = useState(false)
   const [showShortcuts, setShowShortcuts] = useState(false)
+  const [showTour, setShowTour] = useState(() => !isTourDone())
 
   const t = useMemo(() => getTranslations(language), [language])
   const isFa = language === 'fa'
@@ -162,6 +165,20 @@ export default function App() {
     />
   )
 
+  const tourOverlay = (
+    <ProductTour
+      open={showTour}
+      onClose={() => setShowTour(false)}
+      t={t}
+      isFa={isFa}
+    />
+  )
+
+  const startTour = () => {
+    resetTourDone()
+    setShowTour(true)
+  }
+
   if (page === 'workspace' && activeProject) {
     return (
       <>
@@ -186,6 +203,7 @@ export default function App() {
           retrying={retrying}
         />
         {shortcutsOverlay}
+        {tourOverlay}
       </>
     )
   }
@@ -211,8 +229,10 @@ export default function App() {
         onExportBackup={handleExportAllBackup}
         retrying={retrying}
         onOpenShortcuts={() => setShowShortcuts(true)}
+        onStartTour={startTour}
       />
       {shortcutsOverlay}
+        {tourOverlay}
     </>
   )
 }

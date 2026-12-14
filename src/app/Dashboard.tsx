@@ -34,6 +34,7 @@ interface DashboardProps {
   onExportBackup: () => void
   retrying: boolean
   onOpenShortcuts?: () => void
+  onStartTour?: () => void
 }
 
 type StatusFilter = 'all' | ProjectStatus
@@ -58,6 +59,7 @@ export function Dashboard({
   onExportBackup,
   retrying,
   onOpenShortcuts,
+  onStartTour,
 }: DashboardProps) {
   const [showCreate, setShowCreate] = useState(false)
   const [name, setName] = useState('')
@@ -139,6 +141,11 @@ export function Dashboard({
           {onOpenShortcuts && (
             <button type="button" className="text-button" style={{ marginTop: 8 }} onClick={onOpenShortcuts}>
               {t.shortcutsTitle} (?)
+            </button>
+          )}
+          {onStartTour && (
+            <button type="button" className="text-button" style={{ marginTop: 6 }} onClick={onStartTour}>
+              {t.tourRestart}
             </button>
           )}
         </div>

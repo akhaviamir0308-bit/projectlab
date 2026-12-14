@@ -2,7 +2,7 @@ import type { FaKeys } from './fa'
 
 export const en: Record<FaKeys, string> = {
   brand: 'ProjectLab',
-  versionLabel: 'v0.6.0',
+  versionLabel: 'v0.7.0',
 
   tabFiles: 'Files',
   tabPreview: 'Preview',
@@ -305,5 +305,27 @@ export const en: Record<FaKeys, string> = {
   saveAsTemplatePrompt: 'Enter a template name',
   deleteTemplate: 'Delete template',
   confirmDeleteTemplate: 'Delete this template?',
+
+  // stage 4.6 — product tour
+  tourTitle: 'ProjectLab quick start',
+  tourSkip: 'Skip',
+  tourBack: 'Back',
+  tourNext: 'Next',
+  tourFinish: 'Get started',
+  tourRestart: 'Show tour again',
+  tour_welcome_title: 'Welcome',
+  tour_welcome_body: 'ProjectLab is a light in-browser workbench for files, preview, versions, and publish readiness — without real deploy.',
+  tour_create_title: 'Create a project',
+  tour_create_body: 'Start with New project or import a JSON export. Pick the right kind (static / React / backend).',
+  tour_files_title: 'Files & editor',
+  tour_files_body: 'Create files, import a ZIP, or seed a starter. The editor supports highlighting and multi-tabs. Ctrl/Cmd+S saves.',
+  tour_preview_title: 'Honest preview',
+  tour_preview_body: 'The Preview tab shows HTML pages. If something is unsupported (ES modules or a React bundle), the system does not hide it.',
+  tour_versions_title: 'Versions & tests',
+  tour_versions_body: 'Take a snapshot before big changes and run structural tests so issues surface early.',
+  tour_publish_title: 'Publish readiness',
+  tour_publish_body: 'Publish flow: tests → score → checklist → snapshot → ZIP/JSON export → guide. Mark published only when not blocked.',
+  tour_done_title: 'You are ready',
+  tour_done_body: 'Goal: reach a first preview in minutes. Restart the tour anytime from the sidebar. Press ? for shortcuts.',
 
 }

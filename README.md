@@ -1,15 +1,42 @@
-# ProjectLab v0.6.0
+# ProjectLab v0.7.0
 
-Lightweight project workbench for static HTML/CSS/JS sites (and React/Vite project shells).
+Lightweight **in-browser** workbench for web project files: edit, preview, version, test structure, score quality, export — **without real deploy**.
 
-**One sentence:** manage files, preview, take snapshots, run structural tests, see a quality score, and export ZIP/JSON — without real deploy.
+**Product rule:** incomplete features are allowed; **misleading** behavior is not.
 
-## Stack
+## Quick start
 
-- React + Vite + TypeScript
-- IndexedDB (`idb-keyval`) with in-memory fallback
-- JSZip
-- Bilingual UI (`fa` / `en`)
+```bash
+npm install
+npm run dev
+```
+
+Open the app → first-run tour (or restart from the sidebar) → **New project** → seed or create `index.html` → **Preview**.
+
+Bilingual UI: فارسی / English. Theme: dark / light.
+
+## What it is / is not
+
+| Is | Is not |
+|----|--------|
+| File tree + CodeMirror editor (multi-tab, find/replace) | Full cloud IDE |
+| Static HTML preview (inline CSS/classic JS, multi-page) | Production host or CI deploy |
+| Structural tests + quality score + publish checklist | Guarantee of production readiness |
+| Snapshots (manual + auto) + ZIP/JSON export-import | Real React/Vite runtime in preview |
+| Honest limits & capability banners | Silent failure on unsupported features |
+
+React/Vite projects are supported as **file shells** + publish guidance. Preview does **not** run a full React bundle (by design).
+
+## Features by stage
+
+| Stage | Version | Focus |
+|-------|---------|--------|
+| 0 Trust | 0.3 | CI, auto-save, storage banner, full import/export, auto snapshots |
+| 1 Editor | 0.4 | CodeMirror, multi-tab, search, templates, rename, ZIP merge/replace |
+| 2 Quality | 0.4.1 | Kind-aware tests, actionable score, unified publish flow |
+| 3 Preview | 0.5 | Honesty banner, multi-page, inline JS, runtime errors |
+| 4 Polish | 0.6–0.6.1 | Dashboard filters, shortcuts, user templates, product tour |
+| Docs | **0.7** | User guide, limits contract, v1 readiness checklist |
 
 ## Commands
 
@@ -21,36 +48,49 @@ npm run typecheck
 npm test
 ```
 
-## Features (v0.3)
+## Limits (must match UI)
 
-1. **Files** — tree, editor, auto-save, ZIP import, seed, control docs, limits meter  
-2. **Preview** — static iframe + viewports + QA checklist  
-3. **Versions** — structural tests + manual & auto snapshots  
-4. **Publish** — quality score + deploy guide + ZIP + full JSON export  
-5. **Settings** — project metadata + full export  
-6. **Trust** — storage error banner, backup/retry, full import with report  
+Defined in `src/core/types.ts` → `LIMITS`:
+
+| Limit | Value |
+|-------|--------|
+| Max files | **200** |
+| Max per text file | **500 KB** |
+| Max total text | **10 MB** |
+| Allowed extensions | `.html` `.htm` `.css` `.js` `.mjs` `.cjs` `.ts` `.tsx` `.jsx` `.json` `.md` `.txt` `.svg` `.map` |
+
+These appear in the Files limits meter and are enforced on create/import.
 
 ## Architecture
 
 ```
 src/
-  App.tsx                 # composition
-  app/                    # Dashboard, Workspace
-  features/               # tab views
-  core/                   # pure domain logic
+  App.tsx              # composition only
+  app/                 # Dashboard, Workspace
+  features/            # files, preview, versions, publish, settings
+  core/                # pure domain (tests, quality, preview, zip, …)
   shared/hooks/
-  i18n/
+  i18n/                # fa source of keys; en mirrors
   ui/
   styles/
 ```
 
-See `docs/PHASES.md` and `CHANGELOG.md`.
+## Docs
 
-## Limits
+- [User guide](docs/USER.md) — daily workflow
+- [Stage notes](docs/STAGE4.md) — polish status
+- [v1 readiness checklist](docs/V1_CHECKLIST.md)
+- [Changelog](CHANGELOG.md)
 
-- Max 200 files
-- Max 500 KB per text file
-- Max 10 MB total
-- Allowed extensions: html, css, js, ts, tsx, json, md, txt, svg, …
+## Keyboard
 
-React/esbuild live preview remains out of MVP (later phase).
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl/Cmd+S` | Save file |
+| `Ctrl/Cmd+F` / `H` | Find / replace in editor |
+| `?` | Shortcuts help |
+| `Esc` | Close dialogs / tour step actions via UI |
+
+## License / scope
+
+Personal / team offline-friendly tool. No account, no server deploy from the app itself.

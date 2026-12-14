@@ -859,3 +859,50 @@ button {
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* Stage 4.6 — product tour */
+.tour-card {
+  width: min(520px, 100%);
+}
+.tour-progress {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+.tour-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border, #444);
+  opacity: 0.5;
+}
+.tour-dot.active {
+  background: var(--accent, #60a5fa);
+  opacity: 1;
+  transform: scale(1.2);
+}
+.tour-dot.done {
+  background: var(--success, #3ecf8e);
+  opacity: 0.85;
+}
+.tour-step-label {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin: 0 0 4px;
+}
+.tour-step-title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+.tour-step-body {
+  margin: 0 0 16px;
+  line-height: 1.65;
+  opacity: 0.92;
+}
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
